@@ -111,7 +111,7 @@
       <div class="card">
         <div id="acctArea" aria-label="계좌 상세 보기">
           <div class="acc-label" style="color:#64748b;margin-bottom:6px">MY 입출금통장 100-116-054706</div>
-          <div class="balance">20,300원</div>
+          <div class="balance" id="mainBalance">20,300원</div>
         </div>
         <div class="btns">
           <button class="btn gray" id="btnGet">가져오기</button>
@@ -326,7 +326,10 @@
       }).join('');
     }
     render();
-
+  /* ===== 메인 잔고 = 가장 최근 거래의 잔액 ===== */
+    const latestTx=[...data].sort((a,b)=>new Date(b.date+'T'+b.time)-new Date(a.date+'T'+a.time))[0];
+    if(latestTx) document.getElementById('mainBalance').textContent=fmtKR(latestTx.balance)+'원';
+    
     /* ===== 바텀시트 ===== */
     const mask=document.getElementById('mask');
     const sheet=document.getElementById('sheet');
