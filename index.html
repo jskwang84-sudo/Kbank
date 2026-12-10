@@ -201,7 +201,7 @@
     transferBtn.addEventListener('click',()=>alert('데모: 이체 기능은 준비 중입니다.'));
 
     /* ===== 거래 데이터 ===== */
-    const data = [
+   const allTransactions = [
       {date:'2026-07-14', time:'15:45', name:'동백전충전', type:'withdraw', amount:180000, balance:20300},
       {date:'2026-07-14', time:'14:55', name:'이희진', type:'deposit', amount:100000, balance:200300},
       {date:'2026-07-14', time:'14:52', name:'이희진', type:'deposit', amount:80000, balance:100300},
@@ -250,44 +250,97 @@
       {date:'2025-02-05', time:'21:34', name:'OPENAI*CHATGPT', type:'withdraw', amount:32000, balance:0}
     ];
 
-    /* ===== 필터 상태/렌더 ===== */
-    let state={period:'3m',type:'all',sort:'latest',min:null,max:null};
-    const txList=document.getElementById('txList');
-    function fmtKR(n){return Number(n).toLocaleString('ko-KR');}
-    function withinPeriod(d,p){
-      const end=new Date('2025-11-08T23:59:59');const start=new Date(end);
-      if(p==='1m')start.setMonth(end.getMonth()-1);
-      if(p==='3m')start.setMonth(end.getMonth()-3);
-      if(p==='6m')start.setMonth(end.getMonth()-6);
-      if(p==='1y')start.setFullYear(end.getFullYear()-1);
-      const dt=new Date(d.date+'T'+d.time);
-      return dt>=start&&dt<=end;
-    }
-    function render(){
-      let items=data.filter(d=>withinPeriod(d,state.period));
-      if(state.type!=='all')items=items.filter(d=>d.type===state.type);
-      if(state.min)items=items.filter(d=>Math.abs(d.amount)>=Number(state.min));
-      if(state.max)items=items.filter(d=>Math.abs(d.amount)<=Number(state.max));
-      items.sort((a,b)=>state.sort==='latest'
-        ?new Date(b.date+'T'+b.time)-new Date(a.date+'T'+a.time)
-        :new Date(a.date+'T'+a.time)-new Date(b.date+'T'+b.time));
+     const filterInfo = document.getElementById('filterInfo');
+    const txListEl   = document.getElementById('txList');
 
-      txList.innerHTML=items.map(d=>{
-        const cls=d.type==='deposit'?'deposit':'withdraw';
-        const sign=d.type==='deposit'?'+':'-';
+    // 구분(type) 포함
+    let filterState = { period:'1week', sort:'latest', type:'all' };
+
+    function formatAmt(n){ return Number(n).toLocaleString('ko-KR'); }
+    
+    function fmtDate(d){
+      const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), dd=String(d.getDate()).padStart(2,'0');
+      return `${y}.${m}.${dd}`;
+    }
+    
+    // 3. 현재 날짜를 기준으로 기간 계산 (핸드폰 날짜 자동 갱신)
+    function periodRange(period){
+      const end = new Date(); // 현재 날짜로 변경
+      end.setHours(23, 59, 59, 999);
+      const start = new Date(end);
+      
+      if(period==='1week')  start.setDate(end.getDate()-7);
+      if(period==='1month') start.setMonth(end.getMonth()-1);
+      if(period==='3months')start.setMonth(end.getMonth()-3);
+      if(period==='1year')  start.setFullYear(end.getFullYear()-1);
+      
+      return { start, end, label:`${fmtDate(start)} ~ ${fmtDate(end)}` };
+    }
+
+    // 1. 출금가능금액을 거래내역 최종 잔고에 따라 자동 갱신
+    function updateAvailableAmount() {
+      // 모든 거래를 날짜순으로 정렬하여 가장 최근 거래 찾기
+      const sortedTransactions = [...allTransactions].sort((a,b) => 
+        new Date(`${b.date}T${b.time}`) - new Date(`${a.date}T${a.time}`)
+      );
+      
+      // 가장 최근 거래의 잔액
+      if (sortedTransactions.length > 0) {
+        const latestBalance = sortedTransactions[0].balance;
+        // 쉼표 제거하고 숫자로 변환
+        const balanceNum = parseInt(latestBalance.replace(/,/g, ''));
+        
+        const availHomeEl = document.getElementById('availHome');
+        const availTxEl   = document.getElementById('availTx');
+        
+        if (availHomeEl) availHomeEl.textContent = `${formatAmt(balanceNum)}원`;
+        if (availTxEl)   availTxEl.textContent   = `${formatAmt(balanceNum)}원`;
+      }
+    }
+
+    // 4. 거래내역 렌더링 (조회 기간에 따라 필터링)
+    function renderList(){
+      const r = periodRange(filterState.period);
+
+      let items = allTransactions.filter(t => {
+        const txDate = new Date(`${t.date}T${t.time}`);
+        return txDate >= r.start && txDate <= r.end;
+      });
+
+      if (filterState.type !== 'all') {
+        items = items.filter(t => t.type === filterState.type);
+      }
+
+      items.sort((a,b)=> filterState.sort==='latest'
+        ? new Date(`${b.date}T${b.time}`) - new Date(`${a.date}T${a.time}`)
+        : new Date(`${a.date}T${a.time}`) - new Date(`${b.date}T${b.time}`));
+
+      const typeLabels = { all:'전체', deposit:'입금', withdraw:'출금' };
+      filterInfo.textContent = `${r.label} · ${typeLabels[filterState.type]} · ${filterState.sort==='latest'?'최신순':'과거순'}`;
+
+      if(items.length===0){
+        txListEl.innerHTML = `<div style="padding:36px; text-align:center; color:#999;">거래내역이 없습니다</div>`;
+        return;
+      }
+      
+      txListEl.innerHTML = items.map(t => {
+        const cls = t.type === 'deposit' ? 'deposit' : 'withdraw';
+        const label = t.type === 'deposit' ? '입금' : '출금';
         return `
           <div class="tx-item">
-            <div class="tx-top">${d.date} | ${d.time}</div>
+            <div class="tx-date">${t.date.replaceAll('-','.')} ${t.time}</div>
             <div class="tx-row">
-              <div class="tx-name">${d.name}</div>
-              <div class="tx-amt ${cls}">${sign}${fmtKR(d.amount)}원</div>
+              <div class="tx-name">${t.name}</div>
+              <div class="tx-amount">
+                <div class="tx-type ${cls}">${label}</div>
+                <div class="tx-amt ${cls}">${formatAmt(t.amount)}원</div>
+                <div class="tx-bal">잔액 ${t.balance}원</div>
+              </div>
             </div>
-            <div class="tx-bal">잔액 ${fmtKR(d.balance)} 원</div>
           </div>
         `;
       }).join('');
     }
-    render();
 
     /* ===== 바텀시트 ===== */
     const mask=document.getElementById('mask');
