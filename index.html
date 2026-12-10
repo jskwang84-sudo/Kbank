@@ -255,7 +255,7 @@
     const txList=document.getElementById('txList');
     function fmtKR(n){return Number(n).toLocaleString('ko-KR');}
     function withinPeriod(d,p){
-      const end=new Date(data.reduce((m,x)=>x.date>m?x.date:m,'')+'T23:59:59'); /* 가장 최근 거래일 기준 */ const start=new Date(end);
+      const end=new Date(); end.setHours(23,59,59,999); /* 오늘 날짜 기준 */ const start=new Date(end);
       if(p==='1m')start.setMonth(end.getMonth()-1);
       if(p==='3m')start.setMonth(end.getMonth()-3);
       if(p==='6m')start.setMonth(end.getMonth()-6);
