@@ -1,6 +1,6 @@
 {
-  "name": "광뱅크 샘플",
-  "short_name": "광뱅크 샘플",
+  "name": "Kbank",
+  "short_name": "Kbank",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
