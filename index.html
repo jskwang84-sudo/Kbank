@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-  <title>광뱅크 – 샘플(연습용)</title>
+  <title>Kbank</title>
 
   <!-- PWA -->
-  <meta name="theme-color" content="#0f766e">
+  <meta name="theme-color" content="#0c3bd9">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" sizes="192x192" href="./icon-192.png">
   <link rel="icon" sizes="512x512" href="./icon-512.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="./icon-192.png"/>
-
+  
   <style>
-    :root{ --kb-blue:#0f766e; --kb-card:#ffffff; --kb-text:#0f172a; }
+     :root{ --kb-blue:#0c3bd9; --kb-card:#ffffff; --kb-text:#0f172a; }
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
     html,body{
       margin:0;height:100%;
@@ -99,27 +99,18 @@
     .opt{padding:12px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;text-align:center}
     .opt.selected{border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.12);font-weight:800;color:#0f766e}
     .confirm{margin-top:10px;width:100%;height:52px;border:0;border-radius:14px;background:#0f766e;color:#fff;font-weight:900}
-
-    /* ===== 샘플 표시 (항상 보임) ===== */
-    .sample-bar{position:fixed;top:0;left:0;right:0;z-index:100;height:28px;display:flex;align-items:center;justify-content:center;
-      background:#f59e0b;color:#111;font-size:12px;font-weight:800;padding-top:env(safe-area-inset-top);box-sizing:content-box}
-    .view{top:calc(28px + env(safe-area-inset-top))}
-    .watermark{position:fixed;inset:0;z-index:90;pointer-events:none;display:flex;align-items:center;justify-content:center}
-    .watermark span{transform:rotate(-30deg);font-size:64px;font-weight:900;color:rgba(245,158,11,.18);letter-spacing:6px;white-space:nowrap}
-  </style>
+   </style>
 </head>
 <body>
-  <div class="sample-bar">샘플 · 연습용 화면 · 실제 은행 앱이 아닙니다</div>
-  <div class="watermark"><span>SAMPLE 샘플</span></div>
-  <!-- ===== HOME ===== -->
-  <section id="home" class="view">
+ <!-- ===== HOME ===== -->
+ <section id="home" class="view">
     <div class="wrap">
-      <div class="banner">광뱅크 · 재미로 만든 연습용 샘플 화면입니다</div>
+      <div class="banner">한국투자증권 · 지금 국내 우량주 2주 뿌리는 중!</div>
 
-      <h3 class="section-title">광뱅크</h3>
+      <h3 class="section-title">Kbank</h3>
       <div class="card">
         <div id="acctArea" aria-label="계좌 상세 보기">
-          <div class="acc-label" style="color:#64748b;margin-bottom:6px">MY 입출금통장 000-000-000000 (샘플)</div>
+          <div class="acc-label" style="color:#64748b;margin-bottom:6px">MY 입출금통장 100-116-054706</div>
           <div class="balance">20,300원</div>
         </div>
         <div class="btns">
