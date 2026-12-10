@@ -1,5 +1,5 @@
 // 파일을 수정할 때마다 아래 버전 숫자를 하나씩 올려 주세요 (v2 → v3 ...)
-const CACHE = 'gwangbank-sample-v2';
+const CACHE = 'Kbank-v1';
 const ASSETS = [
   './',
   './index.html',
